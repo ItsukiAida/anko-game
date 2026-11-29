@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ずっしりあんぱん 〜あんこ詰めチャレンジ〜｜長押しであんこを詰める無料ブラウザゲーム</title>
+<meta name="description" content="長押しであんこを詰めて、破裂する直前で離す。隠れた限界重量を読み切るギリギリ勝負のブラウザゲーム。300gを超えれば「伝説級」。断面図・ギリギリ賞・歴代順位・効果音とバイブつき。PC・スマホ対応、インストール不要・無料で遊べます。">
+<link rel="canonical" href="https://itsukiaida.github.io/anko-game/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffe3a6">
+<meta name="google-site-verification" content="fKrBuff_rTne9gJJHi83a1yGWmYiQ3_LFzbGBx9xjL0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ずっしりあんぱん">
+<meta property="og:title" content="ずっしりあんぱん 〜あんこ詰めチャレンジ〜">
+<meta property="og:description" content="長押しであんこを詰め、隠れた限界を超えると破裂して0点。300g超えは「伝説級」。断面図とギリギリ賞つきの無料ブラウザゲーム。">
+<meta property="og:url" content="https://itsukiaida.github.io/anko-game/">
+<meta property="og:image" content="https://itsukiaida.github.io/anko-game/anko-ogp_20261113.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+"@context": "https://schema.org",
+"@type": "VideoGame",
+"name": "ずっしりあんぱん 〜あんこ詰めチャレンジ〜",
+"description": "長押しであんこを詰めて、破裂する直前で離すギリギリ勝負のブラウザゲーム。隠れた限界重量を震えとヒビで読み切り、300g超えの「伝説級」を目指す。",
+"url": "https://itsukiaida.github.io/anko-game/",
+"genre": "ブラウザゲーム",
+"applicationCategory": "Game",
+"operatingSystem": "Web browser",
+"offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}
+}
+</script>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background: linear-gradient(180deg,#fff7e6 0%,#ffeec9 55%,#ffe3a6 100%);
+    color:#3d2314;
+    display:flex; flex-direction:column; align-items:center;
+    height:100dvh;
+    padding:10px 12px calc(40px + env(safe-area-inset-bottom));
+    user-select:none; -webkit-user-select:none;
+    touch-action:manipulation; overflow:hidden;
+  }
+  header { text-align:center; width:100%; max-width:540px; position:relative; flex:0 0 auto; }
+  h1 { font-size:19px; font-weight:900; line-height:1.25; color:#6b3410; }
+  h1 .sub { display:block; font-size:11px; letter-spacing:.18em; color:#a05a1a; margin-top:2px; }
+  #settingsBtn {
+    position:absolute; left:0; top:0;
+    font-size:15px; padding:6px 11px; border-radius:999px;
+    border:1.5px solid #c98a3d; background:#fffdf6; color:#8a5a1e; cursor:pointer;
+    min-height:36px;
+  }
+  #resetBtn {
+    position:absolute; right:0; top:0;
+    font-size:12px; padding:6px 10px; border-radius:999px;
+    border:1.5px solid #c98a3d; background:#fffdf6; color:#8a5a1e; cursor:pointer;
+    min-height:36px;
+  }
+  #roundInfo { margin-top:4px; font-size:14px; font-weight:800; letter-spacing:.08em; color:#8a4b12; }
+  #history { display:flex; flex-direction:column; gap:2px; align-items:center; justify-content:flex-start; margin-top:4px; min-height:0; }
+  .chip { font-size:11px; font-weight:700; background:#fff; border:1.5px solid #e0b56a; border-radius:999px; padding:2px 7px; color:#6b3410; white-space:nowrap; }
+  .chip.burst { background:#fde8e8; border-color:#e79a9a; color:#a12b2b; }
+  .chip.empty { opacity:.45; }
+
+  main {
+    width:100%; max-width:540px; flex:1 1 auto; min-height:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:3px; padding:4px 0; overflow:hidden;
+  }
+  #weightDisplay { font-size:46px; font-weight:900; line-height:1; color:#4a2408; font-variant-numeric:tabular-nums; }
+  #weightDisplay small { font-size:24px; font-weight:800; }
+  #gaugeWrap { width:100%; max-width:440px; }
+  #gauge { position:relative; height:14px; background:#fff; border:2px solid #e0b56a; border-radius:999px; overflow:hidden; }
+  #gaugeFill { height:100%; width:0%; background:linear-gradient(90deg,#d99a3d,#b95e1e 70%,#7a2d43); transition:width .05s linear; }
+  #gaugeTicks { position:relative; height:16px; font-size:10px; color:#8a5a1e; }
+  #gaugeTicks span { position:absolute; transform:translateX(-50%); }
+  #dangerText { min-height:18px; font-size:14px; font-weight:800; color:#b03030; text-align:center; }
+  #message { min-height:48px; font-size:14px; text-align:center; line-height:1.5; color:#5a3410; padding:0 4px; }
+  #message .rank { font-size:22px; font-weight:900; color:#7a2d43; }
+  #message .score { font-size:20px; font-weight:900; }
+  #message .calBig { font-size:31px; font-weight:900; color:#c33d12; white-space:nowrap; }
+  #message .stamp { display:inline-block; margin-top:4px; padding:2px 14px 4px; font-size:19px; font-weight:900; color:#c22525; border:3.5px solid #c22525; border-radius:10px; transform:rotate(-5deg); background:rgba(255,255,255,.65); letter-spacing:.03em; }
+  #crossWrap { display:none; text-align:center; width:100%; }
+  #crossTitle { font-size:13px; font-weight:800; color:#8a4b12; margin-bottom:3px; }
+  #crossPan { position:relative; width:178px; height:124px; margin:0 auto; overflow:hidden; background:radial-gradient(ellipse at 50% 28%, #ffd88f 0%, #eda94e 45%, #cf7f26 78%, #a85f14 100%); border-radius:50% 50% 48% 48% / 62% 62% 38% 38%; box-shadow:inset 0 -18px 28px rgba(90,40,0,.35), inset 0 12px 18px rgba(255,255,255,.35), 0 14px 22px rgba(90,40,0,.22); transform-origin:50% 70%; }
+  #crossAnko { position:absolute; top:17px; right:17px; bottom:17px; left:17px; border-radius:50% 50% 48% 48% / 62% 62% 38% 38%; background-image:radial-gradient(rgba(255,235,240,.16) 2px, transparent 3.2px), radial-gradient(rgba(0,0,0,.20) 2.5px, transparent 3.6px), linear-gradient(180deg,#7d3049,#4a1626); background-size:19px 19px, 23px 23px, 100% 100%; background-position:0 0, 8px 10px, 0 0; box-shadow:inset 0 0 0 2px rgba(58,14,28,.65), inset 0 6px 12px rgba(0,0,0,.35); transition:top .5s ease, right .5s ease, bottom .5s ease, left .5s ease; }
+  #crossOverflow { position:absolute; top:16px; left:0; right:0; display:none; font-size:15px; font-weight:900; color:#ffe9ec; text-shadow:0 1px 4px rgba(0,0,0,.65); }
+  #crossLabel { font-size:15px; font-weight:900; color:#7a2d43; margin-top:4px; }
+  .calEmph { font-size:17px; font-weight:900; color:#c33d12; }
+  .chip .calEmphChip { font-size:13px; font-weight:900; color:#c33d12; }
+  #final .totalCal { font-size:34px; font-weight:900; color:#c33d12; white-space:nowrap; }
+
+  /* パン */
+  #breadStage { display:flex; align-items:center; justify-content:center; min-height:126px; width:100%; flex:0 1 auto; }
+  #bread {
+    position:relative; width:178px; height:124px;
+    background: radial-gradient(ellipse at 50% 28%, #ffd88f 0%, #eda94e 45%, #cf7f26 78%, #a85f14 100%);
+    border-radius:50% 50% 48% 48% / 62% 62% 38% 38%;
+    box-shadow: inset 0 -18px 28px rgba(90,40,0,.35), inset 0 12px 18px rgba(255,255,255,.35), 0 14px 22px rgba(90,40,0,.22);
+    transform-origin:50% 70%;
+  }
+  #bread .face { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  #bread .eyes { font-size:22px; letter-spacing:14px; text-indent:14px; line-height:1; color:#4a2408; font-weight:900; }
+  #bread .mouth { font-size:20px; line-height:1; color:#4a2408; font-weight:900; }
+  #bread .cheek { position:absolute; top:58%; width:26px; height:14px; border-radius:50%; background:rgba(255,120,110,.45); }
+  #bread .cheek.l { left:16%; } #bread .cheek.r { right:16%; }
+  #bread .sesame { position:absolute; top:16%; left:50%; transform:translateX(-50%); font-size:14px; }
+  .crack { position:absolute; font-size:26px; opacity:0; transition:opacity .15s; filter:drop-shadow(0 0 2px rgba(0,0,0,.4)); }
+  #crack1 { top:22%; left:18%; transform:rotate(-18deg); }
+  #crack2 { top:30%; right:16%; transform:rotate(22deg); }
+  #bread.danger2 #crack1 { opacity:.85; }
+  #bread.danger3 #crack1, #bread.danger3 #crack2 { opacity:1; }
+  @keyframes shake1 { 0%,100%{margin-left:0} 25%{margin-left:-2px} 75%{margin-left:2px} }
+  @keyframes shake2 { 0%,100%{margin-left:0} 25%{margin-left:-4px} 75%{margin-left:4px} }
+  @keyframes shake3 { 0%,100%{margin-left:0} 20%{margin-left:-7px} 40%{margin-left:6px} 60%{margin-left:-6px} 80%{margin-left:7px} }
+  #bread.danger1 { animation:shake1 .18s linear infinite; }
+  #bread.danger2 { animation:shake2 .14s linear infinite; }
+  #bread.danger3 { animation:shake3 .10s linear infinite; }
+  #bread.burst { background:radial-gradient(ellipse at 50% 30%, #9a9a9a 0%, #6e5a4a 55%, #46352a 100%); animation:none; }
+  #burstMark { position:absolute; inset:0; display:none; align-items:center; justify-content:center; font-size:54px; }
+  #bread.burst #burstMark { display:flex; }
+  #bread.burst .face { opacity:.35; }
+
+  /* 操作エリア */
+  #controls { width:100%; max-width:540px; display:flex; flex-direction:column; gap:8px; flex:0 0 auto; }
+  #holdBtn {
+    width:100%; min-height:88px; border:none; border-radius:22px;
+    background:linear-gradient(180deg,#8a3350,#5f1f36);
+    color:#fff; font-size:22px; font-weight:900; letter-spacing:.04em; line-height:1.35;
+    box-shadow:0 8px 0 #3f1224, 0 16px 26px rgba(90,20,40,.35);
+    cursor:pointer; touch-action:none;
+  }
+  #holdBtn small { display:block; font-size:13px; font-weight:700; opacity:.9; }
+  #holdBtn:active, #holdBtn.holding { transform:translateY(5px); box-shadow:0 3px 0 #3f1224, 0 8px 16px rgba(90,20,40,.35); background:linear-gradient(180deg,#a8435f,#722741); }
+  #holdBtn:disabled { opacity:.45; box-shadow:none; transform:none; cursor:default; }
+  #nextBtn {
+    width:100%; min-height:62px; border:none; border-radius:18px; display:none;
+    background:linear-gradient(180deg,#3fae6a,#217a44); color:#fff;
+    font-size:20px; font-weight:900; box-shadow:0 6px 0 #14532d; cursor:pointer;
+  }
+  #nextBtn:active { transform:translateY(4px); box-shadow:0 2px 0 #14532d; }
+
+  #final {
+    display:none; width:100%; max-width:540px; text-align:center;
+    background:#fffdf6; border:2.5px solid #e0a83d; border-radius:18px;
+    padding:10px 10px; margin-top:2px;
+    flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
+  #final .trophy { font-size:28px; }
+  #final .total { font-size:24px; font-weight:900; color:#7a2d43; line-height:1.3; }
+  #final .overall { font-size:18px; font-weight:900; color:#6b3410; margin-top:2px; }
+  #final .detail { font-size:14px; color:#5a3410; line-height:1.6; margin-top:4px; }
+  #final .ranking { margin-top:8px; border-top:2px dashed #e0b56a; padding-top:8px; }
+  #final .ranking .rankTitle { font-size:16px; font-weight:900; color:#6b3410; }
+  #final .ranking .nowRank { font-size:17px; font-weight:900; color:#a03a1a; margin-top:2px; }
+  #final .ranking .myRankBig { font-size:44px; font-weight:900; line-height:1.15; color:#b91c1c; margin:6px 0 0; letter-spacing:.02em; text-shadow:0 2px 0 #ffe1a8; }
+  #final .ranking .myRankSub { font-size:14px; font-weight:800; color:#6b3410; margin:2px 0 4px; }
+  #final .ranking .rankLine.now { font-size:19px; padding:3px 8px; border:2px solid #e0a83d; }
+  #final .ranking .rankLine { font-size:14px; line-height:1.55; color:#5a3410; }
+  #final .ranking .rankLine.now { font-weight:900; color:#7a2d43; background:#ffefd0; border-radius:8px; }
+  #final .ranking .rankNote { font-size:11px; color:#8a5a1e; margin-top:4px; line-height:1.5; }
+  #final .step { opacity:0; transform:translateY(10px) scale(.98); transition:opacity .35s ease, transform .35s ease; }
+  #final .step.shown { opacity:1; transform:none; }
+  #skipBtn { width:100%; min-height:52px; border-radius:14px; border:2px solid #c98a3d; background:#fffdf6; color:#8a5a1e; font-size:16px; font-weight:800; display:none; cursor:pointer; }
+
+  /* 設定パネル */
+  #settingsOverlay {
+    position:fixed; inset:0; background:rgba(30,10,0,.55);
+    display:none; align-items:center; justify-content:center; z-index:99; padding:20px;
+  }
+  #settingsOverlay.open { display:flex; }
+  #settingsBox { background:#fffdf6; border-radius:18px; padding:20px 16px; max-width:360px; width:100%; text-align:center; }
+  #settingsBox h2 { font-size:17px; font-weight:900; color:#6b3410; margin-bottom:12px; }
+  .setToggle { width:100%; min-height:56px; border-radius:14px; border:2px solid #c98a3d; background:#fff; font-size:16px; font-weight:800; cursor:pointer; margin-bottom:8px; color:#5a3410; }
+  #closeSettingsBtn { width:100%; min-height:56px; border-radius:14px; border:none; background:#8a5a1e; color:#fff; font-size:16px; font-weight:800; cursor:pointer; }
+
+  /* 確認モーダル */
+  #modalOverlay {
+    position:fixed; inset:0; background:rgba(30,10,0,.55);
+    display:none; align-items:center; justify-content:center; z-index:99; padding:20px;
+  }
+  #modalOverlay.open { display:flex; }
+  #modalBox { background:#fffdf6; border-radius:18px; padding:20px 16px; max-width:360px; width:100%; text-align:center; }
+  #modalBox p { font-size:16px; font-weight:800; line-height:1.6; margin-bottom:14px; }
+  #modalBox .row { display:flex; flex-direction:column; gap:8px; }
+  #cancelResetBtn { min-height:56px; border-radius:14px; border:2px solid #c98a3d; background:#fff; font-size:16px; font-weight:800; cursor:pointer; }
+  #confirmResetBtn { min-height:56px; border-radius:14px; border:none; background:#c23b3b; color:#fff; font-size:16px; font-weight:800; cursor:pointer; }
+  .hint { font-size:12px; color:#8a5a1e; text-align:center; margin-top:2px; }
+</style>
+</head>
+<body>
+<header>
+  <button id="settingsBtn" type="button" aria-label="設定">⚙️</button>
+  <button id="resetBtn" type="button">最初から</button>
+  <h1>ずっしりあんぱん<span class="sub">〜 あんこ詰めチャレンジ 〜</span></h1>
+  <div id="roundInfo">1個目 / 3個</div>
+  <div id="history"></div>
+</header>
+
+<main id="mainArea">
+  <div id="weightDisplay">70<small> g</small></div>
+  <div id="gaugeWrap">
+    <div id="gauge"><div id="gaugeFill"></div></div>
+    <div id="gaugeTicks">
+      <span style="left:60.6%">200</span>
+      <span style="left:75.8%">250</span>
+      <span style="left:84.8%">280</span>
+      <span style="left:90.9%">300</span>
+    </div>
+  </div>
+  <div id="breadStage">
+    <div id="bread">
+      <div class="sesame">⚫</div>
+      <div class="cheek l"></div><div class="cheek r"></div>
+      <div class="face"><div class="eyes" id="eyes">● ●</div><div class="mouth" id="mouth">ω</div></div>
+      <div class="crack" id="crack1">⚡</div>
+      <div class="crack" id="crack2">⚡</div>
+      <div id="burstMark">💥</div>
+    </div>
+  </div>
+  <div id="crossWrap">
+    <div id="crossTitle">― 断面図 ―</div>
+    <div id="crossPan"><div id="crossAnko"></div><div id="crossOverflow">あんこ溢れた…💥</div></div>
+    <div id="crossLabel"></div>
+  </div>
+  <div id="dangerText"></div>
+  <div id="message">ボタンを長押しすると、あんこが詰まっていくよ。<br>破裂する前に離してね。300g超えで伝説級！</div>
+</main>
+
+<div id="final"></div>
+
+<div id="controls">
+  <button id="holdBtn" type="button">長押しであんこを詰める<small>離すと確定 ／ 押しすぎると破裂！</small></button>
+  <button id="nextBtn" type="button">次のパンへ →</button>
+  <button id="skipBtn" type="button">スキップ ≫（全部表示）</button>
+  <div class="hint" id="controlsHint">スペースキー長押しでも遊べます</div>
+</div>
+
+<div id="settingsOverlay">
+  <div id="settingsBox">
+    <h2>⚙️ 設定</h2>
+    <button id="soundToggleBtn" class="setToggle" type="button">🔊 効果音：オン</button>
+    <button id="vibToggleBtn" class="setToggle" type="button">📳 バイブ：オン</button>
+    <button id="closeSettingsBtn" type="button">閉じる</button>
+  </div>
+</div>
+
+<div id="modalOverlay">
+  <div id="modalBox">
+    <p>最初からやり直しますか？<br>今の記録は消えます。</p>
+    <div class="row">
+      <button id="cancelResetBtn" type="button">やめる（このまま続ける）</button>
+      <button id="confirmResetBtn" type="button">最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// === LOGIC START ===
+const GAME_CONFIG = {
+  rounds: 3,
+  limitMin: 260,
+  limitMax: 330,
+  startWeight: 70,
+  baseRate: 48,
+  extraRate: 32,
+  gaugeMax: 330,
+  kcalPerG: 2.95
+};
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+function createLimit(rng) {
+  const r = (typeof rng === 'function') ? rng() : Math.random();
+  return Math.floor(r * (GAME_CONFIG.limitMax - GAME_CONFIG.limitMin + 1)) + GAME_CONFIG.limitMin;
+}
+function getFillRate(weight) {
+  const ratio = clamp((weight - GAME_CONFIG.startWeight) / (GAME_CONFIG.limitMax - GAME_CONFIG.startWeight), 0, 1);
+  return GAME_CONFIG.baseRate + ratio * GAME_CONFIG.extraRate;
+}
+function stepFill(weight, dtSec, limit) {
+  const rate = getFillRate(weight);
+  const next = weight + rate * dtSec;
+  return { weight: next, burst: next > limit, rate: rate };
+}
+function getDangerLevel(weight, limit) {
+  if (weight > limit) return 3;
+  const remaining = limit - weight;
+  if (remaining <= 15) return 3;
+  if (remaining <= 30) return 2;
+  if (remaining <= 60) return 1;
+  return 0;
+}
+function getRank(weight, isBurst) {
+  if (isBurst) return { label: '詰めすぎ…', score: 0, burst: true };
+  const score = Math.floor(weight);
+  let label;
+  if (score >= 300) label = '伝説級';
+  else if (score >= 280) label = 'ずっしり！';
+  else if (score >= 250) label = 'たっぷり';
+  else if (score >= 200) label = 'ふつうのあんぱん';
+  else label = 'あんこ少なっ…';
+  return { label: label, score: score, burst: false };
+}
+function getCalories(weight, isBurst) {
+  if (isBurst) return 0;
+  return Math.round(Math.floor(weight) * GAME_CONFIG.kcalPerG);
+}
+function getTotalCalories(scores) {
+  return scores.reduce(function(a,s){ return a + Math.round(s * GAME_CONFIG.kcalPerG); }, 0);
+}
+function getCalorieComment(totalKcal) {
+  if (totalKcal >= 2500) return 'ほぼ1日分のカロリーに迫る勢い…！';
+  if (totalKcal >= 1450) return 'ずっしりパン2個分（約1,450kcal）超え！';
+  if (totalKcal >= 900) return '重量級パン1個分（約900kcal）に到達！';
+  return '';
+}
+function getTotal(scores) { return scores.reduce(function(a,b){ return a + b; }, 0); }
+function countUpValue(from, to, progress) {
+  const pr = clamp(progress, 0, 1);
+  return Math.round(from + (to - from) * pr);
+}
+function getOverall(total) {
+  if (total >= 840) return '伝説のずっしり職人！';
+  if (total >= 750) return 'ずっしり職人';
+  if (total >= 600) return 'たっぷり職人';
+  if (total >= 400) return 'ふつうのパン屋さん';
+  return 'あんこ控えめ…';
+}
+function getCloseCall(limit, score, isBurst) {
+  if (isBurst) return null;
+  const remaining = limit - score;
+  if (remaining < 0) return null;
+  if (remaining <= 5) return { tier: 2, remaining: remaining, label: '紙一重！' };
+  if (remaining <= 10) return { tier: 1, remaining: remaining, label: '神業！ギリギリセーフ' };
+  return null;
+}
+function getAnkoRatio(weight, limit) {
+  if (!limit || limit <= 0) return 0;
+  return Math.round((weight / limit) * 100);
+}
+function getBreadScale(weight) {
+  return 1 + clamp((weight - GAME_CONFIG.startWeight) / 260, 0, 1) * 0.42;
+}
+function getSkinThickness(ratio) {
+  if (ratio > 100) return 3;
+  const r = clamp(ratio, 0, 100);
+  return Math.round(17 - (17 - 4) * (r / 100));
+}
+const SETTINGS_KEY = 'anko-filling-game-settings-v1';
+function parseSettings(json) {
+  const def = { sound: true, vib: true };
+  if (!json) return def;
+  try {
+    const o = JSON.parse(json);
+    if (!o || typeof o !== 'object') return def;
+    return { sound: o.sound !== false, vib: o.vib !== false };
+  } catch (_) { return def; }
+}
+function getFillPitch(weight) {
+  return Math.round(300 + clamp((weight - GAME_CONFIG.startWeight) / 260, 0, 1) * 520);
+}
+function getDangerVibInterval(danger) {
+  if (danger === 1) return 700;
+  if (danger === 2) return 500;
+  if (danger >= 3) return 320;
+  return 0;
+}
+function getDangerVibMs(danger) {
+  if (danger === 1) return 25;
+  if (danger === 2) return 45;
+  if (danger >= 3) return 70;
+  return 0;
+}
+function getSkinLabel(ratio) {
+  if (ratio > 100) return '皮が破れた…';
+  if (ratio >= 90) return '薄皮パンパン！';
+  if (ratio >= 75) return '薄皮';
+  if (ratio >= 45) return 'ふつうの皮';
+  return '厚皮（生地たっぷり）';
+}
+const RANKING_STORAGE_KEY = 'anko-filling-game-ranking-v1';
+function sortRanking(list) {
+  return list.slice().sort(function(a,b){ if (b.total !== a.total) return b.total - a.total; return a.ts - b.ts; });
+}
+function createRankingEntry(total, scoresArr, ts, closeCount) {
+  return { id: String(ts) + '-' + total + '-' + scoresArr.join('.'), ts: ts, total: total, kcal: getTotalCalories(scoresArr), scores: scoresArr.slice(), close: closeCount || 0 };
+}
+function addRankingRecord(list, entry) {
+  return sortRanking(list.concat([entry])).slice(0, 50);
+}
+function getRankingPosition(sortedList, entryId) {
+  for (let i = 0; i < sortedList.length; i++) { if (sortedList[i].id === entryId) return i + 1; }
+  return 0;
+}
+function parseRanking(json) {
+  try {
+    const arr = JSON.parse(json);
+    if (!Array.isArray(arr)) return [];
+    return sortRanking(arr.filter(function(e){ return e && typeof e.id === 'string' && typeof e.total === 'number' && typeof e.ts === 'number' && typeof e.kcal === 'number'; }));
+  } catch (_) { return []; }
+}
+function formatRankingDateTime(ts) {
+  const d = new Date(ts);
+  return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function formatJapaneseDateTime(ts) {
+  const d = new Date(ts);
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function formatRankingDate(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+}
+// === LOGIC END ===
+
+// === UI ===
+const $ = function(id){ return document.getElementById(id); };
+let state = 'ready'; // ready | filling | result | finished
+let round = 1;
+let weight = GAME_CONFIG.startWeight;
+let limit = createLimit();
+let scores = [];
+let ranks = [];
+let closeCalls = [];
+let rafId = null;
+let lastTs = null;
+let rankingRecorded = false;
+let currentEntryId = null;
+let memRanking = [];
+let storageOk = true;
+function loadRanking() {
+  try {
+    const raw = localStorage.getItem(RANKING_STORAGE_KEY);
+    if (raw === null) return memRanking;
+    return parseRanking(raw);
+  } catch (_) { storageOk = false; return memRanking; }
+}
+function saveRanking(list) {
+  memRanking = list;
+  try { localStorage.setItem(RANKING_STORAGE_KEY, JSON.stringify(list)); }
+  catch (_) { storageOk = false; }
+}
+
+// === 設定・音・バイブ ===
+let settings = (function(){ try { return parseSettings(localStorage.getItem(SETTINGS_KEY)); } catch (_) { return parseSettings(null); } })();
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
+function renderSettings() {
+  $('soundToggleBtn').textContent = settings.sound ? '🔊 効果音：オン' : '🔇 効果音：オフ';
+  $('vibToggleBtn').textContent = settings.vib ? '📳 バイブ：オン' : '📳 バイブ：オフ';
+}
+let audioCtx = null;
+function ensureAudio() {
+  try {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (_) { return null; }
+}
+function tone(freq, dur, type, vol, delay, glideTo) {
+  if (!settings.sound) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  } catch (_) {}
+}
+function noiseBurst(dur, vol) {
+  if (!settings.sound) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  try {
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    const g = ctx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start();
+  } catch (_) {}
+}
+function vibrate(pattern) {
+  if (!settings.vib) return;
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {}
+}
+function sfxPress() { tone(520, 0.07, 'triangle', 0.12); }
+function sfxTick(w) { tone(getFillPitch(w), 0.05, 'triangle', 0.045); }
+function sfxDanger(level) {
+  if (level === 2) tone(196, 0.12, 'sawtooth', 0.055);
+  else if (level >= 3) { tone(147, 0.1, 'sawtooth', 0.065); tone(147, 0.1, 'sawtooth', 0.065, 0.14); }
+}
+function sfxRelease(score) {
+  tone(659, 0.1, 'triangle', 0.14);
+  tone(880, 0.16, 'triangle', 0.14, 0.09);
+  if (score >= 280) tone(1175, 0.2, 'triangle', 0.12, 0.2);
+}
+function sfxSparkle() { tone(1319, 0.09, 'sine', 0.11); tone(1760, 0.09, 'sine', 0.11, 0.08); tone(2217, 0.15, 'sine', 0.11, 0.16); }
+function sfxLegendary() { [523, 659, 784, 1047].forEach(function(fr, i){ tone(fr, 0.16, 'triangle', 0.15, i * 0.11); }); tone(1319, 0.32, 'triangle', 0.13, 0.46); }
+function sfxBurst() { noiseBurst(0.35, 0.45); tone(160, 0.4, 'sine', 0.28, 0, 40); }
+function sfxTap() { tone(740, 0.05, 'triangle', 0.08); }
+
+function renderHistory() {
+  let html = '';
+  for (let i = 0; i < scores.length; i++) {
+    const isBurst = ranks[i] && ranks[i].burst;
+    html += '<span class="chip' + (isBurst ? ' burst' : '') + '">' + (i+1) + '回目: ' + (isBurst ? '破裂 0g・0kcal' : scores[i] + 'g・<span class="calEmphChip">' + getCalories(scores[i], false) + 'kcal</span>' + (closeCalls[i] ? ' 🏅' : '')) + '</span>';
+  }
+  $('history').innerHTML = html;
+}
+function renderWeight() {
+  const w = Math.floor(weight);
+  $('weightDisplay').innerHTML = w + '<small> g</small>';
+  $('gaugeFill').style.width = clamp((w / GAME_CONFIG.gaugeMax) * 100, 0, 100) + '%';
+  const scale = getBreadScale(weight);
+  const bread = $('bread');
+  bread.style.transform = 'scale(' + scale.toFixed(3) + ')';
+  const danger = (state === 'filling') ? getDangerLevel(weight, limit) : 0;
+  bread.classList.remove('danger1','danger2','danger3');
+  if (state === 'filling' && danger > 0) bread.classList.add('danger' + danger);
+  if (state === 'filling') {
+    if (danger === 0) { $('dangerText').textContent = ''; $('eyes').textContent = '● ●'; $('mouth').textContent = 'ω'; }
+    else if (danger === 1) { $('dangerText').textContent = 'プルプルしてきた…'; $('eyes').textContent = '● ●'; $('mouth').textContent = '‿'; }
+    else if (danger === 2) { $('dangerText').textContent = 'ヒビが入ってきた…！'; $('eyes').textContent = '> <'; $('mouth').textContent = '﹏'; }
+    else { $('dangerText').textContent = 'やばい！限界近い！！'; $('eyes').textContent = '> <'; $('mouth').textContent = '△'; }
+  }
+}
+let lastTickAt = 0;
+let lastVibAt = 0;
+let prevDanger = 0;
+function startFilling() {
+  if (state !== 'ready') return;
+  state = 'filling';
+  lastTs = null;
+  lastTickAt = 0; lastVibAt = 0; prevDanger = 0;
+  ensureAudio();
+  sfxPress();
+  $('holdBtn').classList.add('holding');
+  $('message').textContent = '詰めてる… いいところで離して！';
+  const loop = function(ts) {
+    if (state !== 'filling') return;
+    if (lastTs === null) lastTs = ts;
+    let dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt > 0.05) dt = 0.05;
+    if (dt < 0) dt = 0;
+    const res = stepFill(weight, dt, limit);
+    weight = res.weight;
+    renderWeight();
+    if (res.burst) { finishRound(true); return; }
+    const dangerNow = getDangerLevel(weight, limit);
+    if (dangerNow > prevDanger) sfxDanger(dangerNow);
+    prevDanger = dangerNow;
+    if (ts - lastTickAt >= 90) { lastTickAt = ts; sfxTick(weight); }
+    const vibInt = getDangerVibInterval(dangerNow);
+    if (vibInt > 0 && ts - lastVibAt >= vibInt) { lastVibAt = ts; vibrate(getDangerVibMs(dangerNow)); }
+    rafId = requestAnimationFrame(loop);
+  };
+  rafId = requestAnimationFrame(loop);
+}
+function stopFilling() {
+  if (state !== 'filling') return;
+  finishRound(false);
+}
+function finishRound(isBurst) {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  state = 'result';
+  $('holdBtn').classList.remove('holding');
+  if (isBurst) { sfxBurst(); vibrate([180, 60, 220]); }
+  else {
+    const sc = Math.floor(weight);
+    sfxRelease(sc);
+    vibrate(35);
+    if (limit - sc <= 10 && limit - sc >= 0) setTimeout(function(){ sfxSparkle(); vibrate([30, 50, 30, 50, 60]); }, 300);
+    if (sc >= 300) setTimeout(function(){ sfxLegendary(); vibrate([50, 50, 50, 50, 120]); }, 430);
+  }
+  const rank = getRank(weight, isBurst);
+  scores.push(rank.score);
+  ranks.push(rank);
+  const close = getCloseCall(limit, rank.score, isBurst);
+  closeCalls.push(close);
+  // 断面図: パンの絵と入れ替えて表示する
+  const ratio = getAnkoRatio(isBurst ? weight : rank.score, limit);
+  $('breadStage').style.display = 'none';
+  $('crossWrap').style.display = 'block';
+  const pan = $('crossPan');
+  pan.style.transform = 'scale(' + getBreadScale(weight).toFixed(3) + ')';
+  const anko = $('crossAnko');
+  if (isBurst) {
+    anko.style.top = '-8px'; anko.style.right = '-8px'; anko.style.bottom = '-8px'; anko.style.left = '-8px';
+    pan.style.filter = 'saturate(.65) brightness(.94)';
+  } else {
+    const skin = getSkinThickness(ratio);
+    anko.style.top = skin + 'px'; anko.style.right = skin + 'px'; anko.style.bottom = skin + 'px'; anko.style.left = skin + 'px';
+    pan.style.filter = '';
+  }
+  $('crossOverflow').style.display = isBurst ? 'block' : 'none';
+  $('crossLabel').textContent = isBurst ? '断面：あんこ率 ' + ratio + '％（100％超え…）' : '断面：あんこ率 ' + ratio + '％・' + getSkinLabel(ratio);
+  const bread = $('bread');
+  bread.classList.remove('danger1','danger2','danger3');
+  if (isBurst) {
+    bread.classList.add('burst');
+    $('dangerText').textContent = 'パーン！破裂した…';
+    $('message').innerHTML = '<span class="rank">詰めすぎ…</span><br>0g・0kcal ／ 限界は ' + limit + 'g でした';
+  } else {
+    $('dangerText').textContent = '';
+    $('message').innerHTML = '<span class="score">' + rank.score + 'g</span> <span class="calBig">約' + getCalories(rank.score, false) + 'kcal</span><br><span class="rank">' + rank.label + '</span>' + (close ? '<br><span class="stamp">🏅 ' + close.label + '</span>' : '') + '<br>限界は ' + limit + 'g でした（あと ' + (limit - rank.score) + 'g までOKだった）';
+  }
+  renderHistory();
+  $('holdBtn').disabled = true;
+  $('holdBtn').style.display = 'none';
+  if (round >= GAME_CONFIG.rounds) {
+    $('nextBtn').style.display = 'block';
+    $('nextBtn').textContent = '🏆 結果発表へ →';
+  } else {
+    $('nextBtn').style.display = 'block';
+    $('nextBtn').textContent = '次のパンへ（' + (round + 1) + '個目）→';
+  }
+}
+function nextRound() {
+  round++;
+  weight = GAME_CONFIG.startWeight;
+  limit = createLimit();
+  state = 'ready';
+  $('bread').classList.remove('burst');
+  $('bread').style.transform = 'scale(1)';
+  $('crossPan').style.transform = '';
+  $('crossPan').style.filter = '';
+  $('breadStage').style.display = '';
+  $('crossWrap').style.display = 'none';
+  $('roundInfo').textContent = round + '個目 / ' + GAME_CONFIG.rounds + '個';
+  $('dangerText').textContent = '';
+  $('message').style.display = '';
+  $('message').innerHTML = '次のパンが来たよ。長押しで詰めよう！';
+  $('nextBtn').style.display = 'none';
+  $('holdBtn').disabled = false;
+  $('holdBtn').style.display = '';
+  renderWeight();
+  renderHistory();
+}
+let finaleTimers = [];
+let finaleCountRaf = null;
+let finaleTotal = 0;
+let finaleKcal = 0;
+function clearFinaleTimers() {
+  finaleTimers.forEach(function(t){ clearTimeout(t); });
+  finaleTimers = [];
+  if (finaleCountRaf) cancelAnimationFrame(finaleCountRaf);
+  finaleCountRaf = null;
+}
+function buildFinal() {
+  $('controlsHint').style.display = 'none';
+  $('message').style.display = 'none';
+  $('dangerText').style.display = 'none';
+  $('history').style.display = 'none';
+  $('mainArea').style.display = 'none';
+  $('weightDisplay').style.display = 'none';
+  $('gaugeWrap').style.display = 'none';
+  $('breadStage').style.display = 'none';
+  const total = getTotal(scores);
+  const overall = getOverall(total);
+  const totalKcal = getTotalCalories(scores);
+  const calComment = getCalorieComment(totalKcal);
+  finaleTotal = total;
+  finaleKcal = totalKcal;
+  const closeCount = closeCalls.filter(function(c){ return !!c; }).length;
+  let detailSteps = scores.map(function(sc,i){ return '<div class="detailLine step">' + (i+1) + '回目 ' + (ranks[i].burst ? '破裂 0g・0kcal' : sc + 'g・<span class="calEmph">' + getCalories(sc, false) + 'kcal</span>（' + ranks[i].label + '）' + (closeCalls[i] ? ' 🏅' + closeCalls[i].label : '')) + '</div>'; }).join('');
+  if (closeCount > 0) detailSteps += '<div class="detailLine step">🏅ギリギリ賞 ' + closeCount + '回！（限界まで10g以内でセーフ）</div>';
+  if (calComment) detailSteps += '<div class="detailLine step">' + calComment + '</div>';
+  // 歴代順位に今回の結果を1回だけ記録する
+  let rankingList;
+  if (!rankingRecorded) {
+    const entry = createRankingEntry(total, scores, Date.now(), closeCount);
+    rankingList = addRankingRecord(loadRanking(), entry);
+    saveRanking(rankingList);
+    rankingRecorded = true;
+    currentEntryId = entry.id;
+  } else {
+    rankingList = loadRanking();
+  }
+  const pos = getRankingPosition(rankingList, currentEntryId);
+  const myEntry = rankingList.filter(function(e){ return e.id === currentEntryId; })[0];
+  const myTs = myEntry ? myEntry.ts : Date.now();
+  const myRankBig = (pos === 1) ? '🏆 歴代1位！' : '歴代 ' + pos + ' 位';
+  const myRankSub = (rankingList.length <= 1 ? '初めての記録' : '全' + rankingList.length + '回中') + ' ／ ' + formatJapaneseDateTime(myTs) + ' の記録';
+  const top = rankingList.slice(0, 5);
+  let rankLines = top.map(function(e, i){
+    const isNow = e.id === currentEntryId;
+    return '<div class="rankLine' + (isNow ? ' now' : '') + '">' + (i + 1) + '位 ' + e.total + 'g・<span class="calEmph">約' + e.kcal + 'kcal</span>（' + formatRankingDateTime(e.ts) + '）' + (e.close > 0 ? ' 🏅×' + e.close : '') + (isNow ? ' ← 今回' : '') + '</div>';
+  }).join('');
+  if (pos > 5) {
+    rankLines += '<div class="rankLine now">… ' + pos + '位 ' + total + 'g・<span class="calEmph">約' + totalKcal + 'kcal</span>（' + formatRankingDateTime(myTs) + '） ← 今回</div>';
+  }
+  const rankNote = storageOk ? '順位はこの端末に保存されます' : '順位はこの端末に保存されます<br>※この開き方では、閉じると残らないことがあります';
+  const rankingHtml = '<div class="ranking step"><div class="rankTitle">🏆 歴代順位（上位5つ）</div><div class="myRankBig">' + myRankBig + '</div><div class="myRankSub">' + myRankSub + '</div>' + rankLines + '<div class="rankNote">' + rankNote + '</div></div>';
+  $('final').innerHTML = '<div class="trophy step">🍞<div style="font-size:17px; font-weight:900; color:#6b3410;">結果発表！</div><div style="font-size:12px; font-weight:700; color:#8a5a1e;">' + formatJapaneseDateTime(myTs) + '</div></div>'
+    + '<div class="detail">' + detailSteps + '</div>'
+    + '<div class="total step">合計 <span id="finalTotalG">0</span>g・<span class="totalCal">約<span id="finalTotalKcal">0</span>kcal</span></div>'
+    + '<div class="overall step">' + overall + '</div>'
+    + rankingHtml;
+  $('final').style.display = 'block';
+}
+let lastCountTickAt = 0;
+function startCountUp() {
+  const gEl = $('finalTotalG'), kEl = $('finalTotalKcal');
+  if (!gEl || !kEl) return;
+  const dur = 1000;
+  let startTs = null;
+  lastCountTickAt = 0;
+  const loop = function(ts) {
+    if (state !== 'finale' && state !== 'finished') return;
+    if (startTs === null) startTs = ts;
+    const pr = (ts - startTs) / dur;
+    if (pr < 1 && ts - lastCountTickAt >= 110) { lastCountTickAt = ts; tone(500 + pr * 600, 0.04, 'triangle', 0.05); }
+    gEl.textContent = countUpValue(0, finaleTotal, pr);
+    kEl.textContent = countUpValue(0, finaleKcal, pr);
+    if (pr < 1) finaleCountRaf = requestAnimationFrame(loop);
+    else finaleCountRaf = null;
+  };
+  finaleCountRaf = requestAnimationFrame(loop);
+}
+function startFinale() {
+  if (state !== 'result') return;
+  state = 'finale';
+  buildFinal();
+  $('nextBtn').style.display = 'none';
+  $('skipBtn').style.display = 'block';
+  const steps = Array.prototype.slice.call(document.querySelectorAll('#final .step'));
+  let idx = 0;
+  const tick = function() {
+    if (state !== 'finale') return;
+    if (idx >= steps.length) { completeFinale(); return; }
+    const step = steps[idx];
+    step.classList.add('shown');
+    const isTotal = !!step.querySelector('#finalTotalG');
+    if (isTotal) startCountUp();
+    idx++;
+    const wait = isTotal ? 1200 : 650;
+    if (idx >= steps.length) finaleTimers.push(setTimeout(completeFinale, 600));
+    else finaleTimers.push(setTimeout(tick, wait));
+  };
+  finaleTimers.push(setTimeout(tick, 350));
+}
+function completeFinale() {
+  if (state !== 'finale' && state !== 'finished') return;
+  const wasFinale = (state === 'finale');
+  clearFinaleTimers();
+  if (wasFinale) {
+    if (finaleTotal >= 750) sfxLegendary(); else sfxRelease(finaleTotal);
+    vibrate([40, 60, 80]);
+  }
+  const gEl = $('finalTotalG'), kEl = $('finalTotalKcal');
+  if (gEl) gEl.textContent = finaleTotal;
+  if (kEl) kEl.textContent = finaleKcal;
+  Array.prototype.forEach.call(document.querySelectorAll('#final .step'), function(el){ el.classList.add('shown'); });
+  $('skipBtn').style.display = 'none';
+  $('nextBtn').style.display = 'block';
+  $('nextBtn').textContent = 'もう一度遊ぶ';
+  state = 'finished';
+}
+function resetGame() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  clearFinaleTimers();
+  $('skipBtn').style.display = 'none';
+  round = 1; weight = GAME_CONFIG.startWeight; limit = createLimit();
+  scores = []; ranks = []; closeCalls = []; state = 'ready';
+  rankingRecorded = false; currentEntryId = null;
+  $('crossWrap').style.display = 'none';
+  $('crossPan').style.transform = '';
+  $('crossPan').style.filter = '';
+  $('mainArea').style.display = '';
+  $('weightDisplay').style.display = '';
+  $('gaugeWrap').style.display = '';
+  $('breadStage').style.display = '';
+  $('bread').classList.remove('burst','danger1','danger2','danger3');
+  $('bread').style.transform = 'scale(1)';
+  $('roundInfo').textContent = '1個目 / ' + GAME_CONFIG.rounds + '個';
+  $('dangerText').textContent = '';
+  $('dangerText').style.display = '';
+  $('history').style.display = '';
+  $('message').style.display = '';
+  $('message').innerHTML = 'ボタンを長押しすると、あんこが詰まっていくよ。<br>破裂する前に離してね。300g超えで伝説級！';
+  $('final').style.display = 'none';
+  $('controlsHint').style.display = '';
+  $('nextBtn').style.display = 'none';
+  $('holdBtn').disabled = false;
+  $('holdBtn').style.display = '';
+  $('holdBtn').classList.remove('holding');
+  renderWeight(); renderHistory();
+}
+
+// 長押し操作
+const holdBtn = $('holdBtn');
+holdBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); try{ holdBtn.setPointerCapture(e.pointerId); }catch(_){} startFilling(); });
+holdBtn.addEventListener('pointerup', function(e){ e.preventDefault(); stopFilling(); });
+holdBtn.addEventListener('pointercancel', function(){ stopFilling(); });
+holdBtn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+document.addEventListener('keydown', function(e){
+  if (e.code === 'Space' && !e.repeat) { e.preventDefault(); startFilling(); }
+});
+document.addEventListener('keyup', function(e){
+  if (e.code === 'Space') { e.preventDefault(); stopFilling(); }
+});
+$('nextBtn').addEventListener('click', function(){
+  sfxTap();
+  if (state === 'finished') resetGame();
+  else if (state === 'result' && round >= GAME_CONFIG.rounds) startFinale();
+  else if (state === 'result') nextRound();
+});
+$('skipBtn').addEventListener('click', function(){
+  sfxTap();
+  if (state === 'finale') completeFinale();
+});
+// 設定パネル
+$('settingsBtn').addEventListener('click', function(){ ensureAudio(); renderSettings(); $('settingsOverlay').classList.add('open'); });
+$('closeSettingsBtn').addEventListener('click', function(){ $('settingsOverlay').classList.remove('open'); sfxTap(); });
+$('settingsOverlay').addEventListener('click', function(e){ if (e.target === $('settingsOverlay')) $('settingsOverlay').classList.remove('open'); });
+$('soundToggleBtn').addEventListener('click', function(){
+  settings.sound = !settings.sound;
+  saveSettings(); renderSettings();
+  if (settings.sound) { ensureAudio(); sfxSparkle(); }
+});
+$('vibToggleBtn').addEventListener('click', function(){
+  settings.vib = !settings.vib;
+  saveSettings(); renderSettings();
+  if (settings.vib) vibrate([40, 50, 80]);
+});
+renderSettings();
+// リセット確認モーダル（同じボタンの二度押しでは確定しない）
+$('resetBtn').addEventListener('click', function(){ $('modalOverlay').classList.add('open'); });
+$('cancelResetBtn').addEventListener('click', function(){ $('modalOverlay').classList.remove('open'); });
+$('confirmResetBtn').addEventListener('click', function(){ $('modalOverlay').classList.remove('open'); resetGame(); });
+$('modalOverlay').addEventListener('click', function(e){ if (e.target === $('modalOverlay')) $('modalOverlay').classList.remove('open'); });
+
+renderWeight();
+renderHistory();
+</script>
+</body>
+</html>
