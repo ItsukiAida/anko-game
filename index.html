@@ -193,7 +193,7 @@
 <header>
   <button id="settingsBtn" type="button" aria-label="設定">⚙️</button>
   <button id="resetBtn" type="button">最初から</button>
-  <h1>ずっしりあんぱん<span class="sub">〜 あんこ詰めチャレンジ 〜 v1.3</span></h1>
+  <h1>ずっしりあんぱん<span class="sub">〜 あんこ詰めチャレンジ 〜 v1.4</span></h1>
   <div id="roundInfo">1個目 / 3個</div>
   <div id="history"></div>
 </header>
@@ -772,7 +772,9 @@ function completeFinale() {
 
 $('copyBtn').addEventListener('click', async function(e){
   const detail = scores.map(function(sc,i){ return (i+1) + '個目' + (ranks[i].burst ? '破裂' : sc + 'g'); }).join('・');
-  const text = '【ずっしりあんぱん記録】合計' + finaleTotal + 'g（約' + finaleKcal + 'kcal）' + detail + '\nhttps://itsukiaida.github.io/anko-game/';
+  const now = new Date(), pad = function(n){ return String(n).padStart(2,'0'); };
+  const when = now.getFullYear() + '/' + pad(now.getMonth()+1) + '/' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const text = '【ずっしりあんぱん記録】合計' + finaleTotal + 'g（約' + finaleKcal + 'kcal）' + detail + '（' + when + '）\nhttps://itsukiaida.github.io/anko-game/';
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch(_) {}
   if (!ok) {
