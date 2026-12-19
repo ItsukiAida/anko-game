@@ -234,6 +234,8 @@
   <button id="holdBtn" type="button">長押しであんこを詰める<small>離すと確定 ／ 押しすぎると破裂！</small></button>
   <button id="nextBtn" type="button">次のパンへ →</button>
   <button id="skipBtn" type="button">スキップ ≫（全部表示）</button>
+  <button id="copyBtn" type="button" style="display:none;width:100%;min-height:56px;border:none;border-radius:16px;background:linear-gradient(180deg,#7ac74f,#4e9a2f);color:#fff;font-size:18px;font-weight:900;box-shadow:0 5px 0 #356b1e;cursor:pointer;">記録をコピー</button>
+  <textarea id="copyBox" readonly rows="2" style="display:none;width:100%;border-radius:10px;border:1.5px solid #c98a3d;padding:8px 10px;font-size:14px;text-align:center;"></textarea>
   <div class="hint" id="controlsHint">スペースキー長押しでも遊べます</div>
 </div>
 
@@ -764,13 +766,38 @@ function completeFinale() {
   $('skipBtn').style.display = 'none';
   $('nextBtn').style.display = 'block';
   $('nextBtn').textContent = 'もう一度遊ぶ';
+  $('copyBtn').style.display = 'block';
   state = 'finished';
 }
+
+$('copyBtn').addEventListener('click', async function(e){
+  const detail = scores.map(function(sc,i){ return (i+1) + '個目' + (ranks[i].burst ? '破裂' : sc + 'g'); }).join('・');
+  const text = '【ずっしりあんぱん記録】合計' + finaleTotal + 'g（約' + finaleKcal + 'kcal）' + detail + '\nhttps://itsukiaida.github.io/anko-game/';
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch(_) {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { ok = document.execCommand('copy'); } catch(_) {}
+    ta.remove();
+  }
+  if (ok) { e.target.textContent = 'コピーしたよ'; }
+  else {
+    e.target.textContent = '長押しでコピーしてね';
+    const box = $('copyBox');
+    box.value = text; box.style.display = 'block'; box.focus(); box.select();
+  }
+  setTimeout(function(){ e.target.textContent = '記録をコピー'; }, 2000);
+});
+
 function resetGame() {
   if (rafId) cancelAnimationFrame(rafId);
   rafId = null;
   clearFinaleTimers();
   $('skipBtn').style.display = 'none';
+  $('copyBtn').style.display = 'none';
+  $('copyBox').style.display = 'none';
   round = 1; weight = GAME_CONFIG.startWeight; limit = createLimit();
   scores = []; ranks = []; closeCalls = []; state = 'ready';
   rankingRecorded = false; currentEntryId = null;
